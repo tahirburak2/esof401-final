@@ -3,6 +3,8 @@ const list = document.getElementById("incident-list");
 const filter = document.getElementById("status-filter");
 const notice = document.getElementById("notice");
 const submitButton = document.getElementById("submit-button");
+let listVersion = 0;
+let healthVersion = 0;
 
 function showNotice(message, isError = false) {
   notice.textContent = message;
@@ -11,6 +13,7 @@ function showNotice(message, isError = false) {
 
 async function api(path, options = {}) {
   const response = await fetch(`/api${path}`, {
+    signal: AbortSignal.timeout(10000),
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
   });
@@ -20,6 +23,7 @@ async function api(path, options = {}) {
     const detail = typeof payload?.detail === "string" ? payload.detail : `Request failed (${response.status}).`;
     throw new Error(detail);
   }
+  if (!payload) throw new Error("Invalid API response. Please refresh.");
   return payload;
 }
 
@@ -59,6 +63,7 @@ function renderIncident(incident) {
   const label = document.createElement("label");
   label.textContent = "Status";
   const select = document.createElement("select");
+  select.id = label.htmlFor = `status-${incident.id}`;
   select.setAttribute("aria-label", `Status for ${incident.title}`);
   for (const value of ["open", "investigating", "resolved"]) {
     const option = document.createElement("option");
@@ -69,11 +74,19 @@ function renderIncident(incident) {
   select.value = incident.status;
   const save = document.createElement("button");
   save.type = "button";
+  save.className = "button";
+  const failure = document.createElement("p");
+  failure.setAttribute("role", "alert");
+  failure.className = "notice error";
+  failure.hidden = true;
   save.textContent = "Save status";
   save.disabled = true;
   select.addEventListener("change", () => { save.disabled = select.value === incident.status; });
   save.addEventListener("click", async () => {
     save.disabled = true;
+    select.disabled = true;
+    failure.hidden = true;
+    showNotice("");
     try {
       await api(`/incidents/${incident.id}`, {
         method: "PATCH",
@@ -82,18 +95,22 @@ function renderIncident(incident) {
       showNotice("Incident status updated.");
       await loadIncidents();
     } catch (error) {
-      showNotice(error.message, true);
+      failure.textContent = `Status not saved. ${error.message}`;
+      failure.hidden = false;
+      select.disabled = false;
       save.disabled = false;
     }
   });
   actions.append(label, select, save);
-  card.append(top, description, meta, actions);
+  card.append(top, description, meta, actions, failure);
   return card;
 }
 
 async function loadIncidents() {
+  const version = ++listVersion;
   try {
     const all = await api("/incidents");
+    if (version !== listVersion) return;
     const counts = { open: 0, investigating: 0, resolved: 0 };
     for (const incident of all) counts[incident.status] += 1;
     document.getElementById("stat-total").textContent = String(all.length);
@@ -112,6 +129,9 @@ async function loadIncidents() {
     }
     document.getElementById("last-updated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
   } catch (error) {
+    if (version !== listVersion) return;
+    document.querySelectorAll(".stat-card strong").forEach(stat => stat.textContent = "—");
+    document.getElementById("last-updated").textContent = "Refresh to retry";
     list.replaceChildren();
     const empty = document.createElement("p");
     empty.className = "empty-state";
@@ -133,6 +153,7 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({ title, description, severity: form.elements.namedItem("severity").value }),
     });
     form.reset();
+    if (filter.value !== "open") filter.value = "";
     showNotice("Incident created successfully.");
     await loadIncidents();
   } catch (error) {
@@ -143,15 +164,21 @@ form.addEventListener("submit", async (event) => {
 });
 
 filter.addEventListener("change", loadIncidents);
-document.getElementById("refresh-button").addEventListener("click", loadIncidents);
+document.getElementById("refresh-button").addEventListener("click", () => {
+  checkHealth();
+  loadIncidents();
+});
 
 async function checkHealth() {
+  const version = ++healthVersion;
   const health = document.getElementById("health-status");
   try {
     const data = await api("/health");
+    if (version !== healthVersion) return;
     health.textContent = data.status === "healthy" ? "Service healthy" : "Service unavailable";
     health.className = `health-pill ${data.status === "healthy" ? "healthy" : "unhealthy"}`;
   } catch {
+    if (version !== healthVersion) return;
     health.textContent = "Service unavailable";
     health.className = "health-pill unhealthy";
   }
