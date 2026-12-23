@@ -1,6 +1,6 @@
 # Incident Tracker API
 
-An individual ESOF401 Software Deployment & Maintenance project by **Tahir Burak Avar**. The service provides a small in-memory incident API and demonstrates automated testing, container packaging, monitoring, and centralized logging.
+An individual ESOF401 Software Deployment & Maintenance project by **Tahir Burak Avar**. The service provides a small in-memory incident API, a lightweight incident web interface, and automated testing, container packaging, monitoring, and centralized logging.
 
 ## API
 
@@ -30,7 +30,7 @@ Open <http://127.0.0.1:8000/docs> or check `curl http://127.0.0.1:8000/health`. 
 
 ## Run the monitoring stack
 
-Docker Compose starts the API, Prometheus, Grafana, Loki, and Alloy. Before starting it, copy `.env.example` to `.env` and replace the example Grafana password with a unique local value. The `.env` file is ignored by Git.
+Docker Compose starts the web interface, API, Prometheus, Grafana, Loki, and Alloy. Before starting it, copy `.env.example` to `.env` and replace the example Grafana password with a unique local value. The `.env` file is ignored by Git.
 
 ```sh
 cp .env.example .env
@@ -40,7 +40,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-The API is on <http://localhost:8000/docs>, Prometheus on <http://localhost:9090>, and Grafana on <http://localhost:3000>. Grafana's default local username is `admin`; use the password from your local `.env` file. The Prometheus and Loki data sources and the four-panel dashboard are provisioned automatically. Loki has no host port; Alloy collects only API container logs through Docker discovery. Docker socket access grants broad Docker API capabilities even with a read-only mount, so use this stack only in a trusted local environment.
+Open the incident web interface at <http://localhost:8080>. Create incidents, filter the list, and update status there. Nginx serves the static frontend and proxies `/api/` to the API over Docker's internal network, so the browser uses one origin. The API documentation remains at <http://localhost:8000/docs>, Prometheus at <http://localhost:9090>, and Grafana at <http://localhost:3000>. Grafana's default local username is `admin`; use the password from your local `.env` file. The Prometheus and Loki data sources and the four-panel dashboard are provisioned automatically. Loki has no host port; Alloy collects only API container logs through Docker discovery. Docker socket access grants broad Docker API capabilities even with a read-only mount, so use this stack only in a trusted local environment.
 
 To generate bounded local traffic for the dashboard and logs:
 
@@ -52,6 +52,6 @@ The API writes structured JSON logs to stdout with request IDs. Prometheus scrap
 
 ## Delivery and evidence
 
-`.github/workflows/ci.yml` runs separate Build, Test, and Package jobs on pushes and pull requests. Package builds the Docker image and smoke tests `/health`. Successful pushes to `main` also publish `linux/amd64` and `linux/arm64` images to `ghcr.io/tahirburak2/esof401-final` with commit SHA and `latest` tags. The workflow uses GitHub's short-lived `GITHUB_TOKEN`; no registry credential is stored in the repository.
+`.github/workflows/ci.yml` runs separate Build, Test, and Package jobs on pushes and pull requests. Package builds both Docker images and smoke tests the API `/health` endpoint and the frontend proxy. Successful pushes to `main` publish the API image for `linux/amd64` and `linux/arm64` to `ghcr.io/tahirburak2/esof401-final` with commit SHA and `latest` tags. The workflow uses GitHub's short-lived `GITHUB_TOKEN`; no registry credential is stored in the repository.
 
 Configuration is in `Dockerfile`, `docker-compose.yml`, and `monitoring/`. The real validation screenshots are in `docs/screenshots/`.

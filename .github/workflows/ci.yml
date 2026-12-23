@@ -64,8 +64,12 @@ jobs:
           persist-credentials: false
       - name: Build Docker image
         run: docker build -t incident-tracker-api:ci .
+      - name: Build frontend image
+        run: docker build -t incident-tracker-web:ci frontend
+      - name: Create CI network
+        run: docker network create incident-tracker-ci
       - name: Start CI container
-        run: docker run -d --name incident-tracker-ci -p 127.0.0.1:18080:8000 incident-tracker-api:ci
+        run: docker run -d --name incident-tracker-ci --network incident-tracker-ci --network-alias incident-tracker-api -p 127.0.0.1:18080:8000 incident-tracker-api:ci
       - name: Smoke test health endpoint
         run: |
           for attempt in {1..20}; do
@@ -76,9 +80,24 @@ jobs:
           done
           docker logs incident-tracker-ci
           exit 1
+      - name: Start frontend container
+        run: docker run -d --name incident-tracker-web-ci --network incident-tracker-ci -p 127.0.0.1:18081:80 incident-tracker-web:ci
+      - name: Smoke test frontend and API proxy
+        run: |
+          for attempt in {1..20}; do
+            if curl --fail --silent --show-error http://127.0.0.1:18081/ | grep -q 'Incident Tracker' && \
+               curl --fail --silent --show-error http://127.0.0.1:18081/api/health | grep -q 'healthy'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs incident-tracker-web-ci
+          exit 1
       - name: Clean up CI container
         if: always()
-        run: docker rm -f incident-tracker-ci >/dev/null 2>&1 || true
+        run: |
+          docker rm -f incident-tracker-web-ci incident-tracker-ci >/dev/null 2>&1 || true
+          docker network rm incident-tracker-ci >/dev/null 2>&1 || true
 
   publish:
     name: Publish to GHCR

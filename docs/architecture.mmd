@@ -1,5 +1,6 @@
 flowchart TB
-  Client[Local client: Swagger UI / curl] -->|HTTP| API[FastAPI: incidents, health, metrics]
+  Client[Browser] -->|HTTP :8080| Web[Static web interface: Nginx]
+  Web -->|/api/ proxy| API[FastAPI: incidents, health, metrics]
   API --> Store[(In-memory incident store)]
   Prometheus[Prometheus: 5 s scrape and alert] -->|/metrics| API
   Grafana[Grafana: dashboard and Explore] -->|PromQL| Prometheus

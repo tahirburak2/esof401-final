@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Incident Tracker | Tahir Burak Avar</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Incident Tracker home">
+        <span class="brand-mark" aria-hidden="true">IT</span>
+        <span>Incident Tracker <small>API OPERATIONS</small></span>
+      </a>
+      <div class="header-right">
+        <span id="health-status" class="health-pill">Checking service</span>
+        <span class="author">Tahir Burak Avar</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">INCIDENT WORKSPACE</p>
+          <h1 id="page-title">Keep every incident in view.</h1>
+          <p class="hero-copy">Create a record, set its priority, and move it from open to resolved. Everything here is connected to the live Incident Tracker API.</p>
+        </div>
+        <div class="hero-accent" aria-hidden="true"><span>01</span><i></i><span>02</span><i></i><span>03</span><strong>RESOLVED</strong></div>
+      </section>
+
+      <section class="stats" aria-label="Incident summary">
+        <div class="stat-card"><span>Total incidents</span><strong id="stat-total">—</strong></div>
+        <div class="stat-card"><span>Open</span><strong id="stat-open">—</strong></div>
+        <div class="stat-card"><span>Investigating</span><strong id="stat-investigating">—</strong></div>
+        <div class="stat-card"><span>Resolved</span><strong id="stat-resolved">—</strong></div>
+      </section>
+
+      <div class="workspace">
+        <section class="panel create-panel" aria-labelledby="create-title">
+          <div class="section-heading"><div><p class="eyebrow">NEW RECORD</p><h2 id="create-title">Report an incident</h2></div></div>
+          <p class="section-copy">Capture the essentials now. You can update the status as work progresses.</p>
+          <form id="incident-form">
+            <label for="title">Title <span>Required</span></label>
+            <input id="title" name="title" type="text" minlength="1" maxlength="120" required placeholder="e.g. Login page unavailable">
+            <label for="description">Description <span>Required</span></label>
+            <textarea id="description" name="description" minlength="1" maxlength="1000" required rows="5" placeholder="What happened and who is affected?"></textarea>
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+            <button id="submit-button" class="button primary" type="submit">Create incident <span aria-hidden="true">↗</span></button>
+          </form>
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="list-title">
+          <div class="section-heading list-heading">
+            <div><p class="eyebrow">LIVE RECORDS</p><h2 id="list-title">Incidents</h2></div>
+            <button id="refresh-button" class="button subtle" type="button">Refresh ↻</button>
+          </div>
+          <div class="list-toolbar"><label for="status-filter">Filter by status</label><select id="status-filter"><option value="">All statuses</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select><span id="last-updated">Not loaded yet</span></div>
+          <div id="incident-list" class="incident-list" aria-live="polite"><p class="empty-state">Loading incidents…</p></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer"><span>Incident Tracker API · ESOF401 Software Deployment &amp; Maintenance</span><span>Data is stored in memory and resets when the API restarts.</span></footer>
+  </div>
+</body>
+</html>
