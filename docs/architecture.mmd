@@ -1,0 +1,10 @@
+flowchart TB
+  Client[Local client: Swagger UI / curl] -->|HTTP| API[FastAPI: incidents, health, metrics]
+  API --> Store[(In-memory incident store)]
+  Prometheus[Prometheus: 5 s scrape and alert] -->|/metrics| API
+  Grafana[Grafana: dashboard and Explore] -->|PromQL| Prometheus
+  Grafana -->|LogQL| Loki[(Loki: 7-day retention)]
+  API -->|JSON stdout| DockerLogs[Docker container logs]
+  DockerLogs --> Alloy[Grafana Alloy: API container only]
+  Alloy -->|push| Loki
+  Actions[GitHub Actions: Build, Test, Package, Publish] --> GHCR[GHCR: amd64 and arm64]
