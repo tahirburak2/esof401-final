@@ -45,7 +45,7 @@ The API is on <http://localhost:8000/docs>, Prometheus on <http://localhost:9090
 To generate bounded local traffic for the dashboard and logs:
 
 ```sh
-python monitoring/generate_traffic.py
+python3.12 monitoring/generate_traffic.py
 ```
 
 The API writes structured JSON logs to stdout with request IDs. Prometheus scrapes `/metrics`; that endpoint does not count its own scrape requests. The alert rule reports when the API target is down.
