@@ -54,4 +54,4 @@ The API writes structured JSON logs to stdout with request IDs. Prometheus scrap
 
 `.github/workflows/ci.yml` runs separate Build, Test, and Package jobs on pushes and pull requests. Package builds both Docker images and smoke tests the API `/health` endpoint and the frontend proxy. Successful pushes to `main` publish the API image for `linux/amd64` and `linux/arm64` to `ghcr.io/tahirburak2/esof401-final` with commit SHA and `latest` tags. The workflow uses GitHub's short-lived `GITHUB_TOKEN`; no registry credential is stored in the repository.
 
-Configuration is in `Dockerfile`, `docker-compose.yml`, and `monitoring/`. The real validation screenshots are in `docs/screenshots/`.
+Configuration is in `Dockerfile`, `docker-compose.yml`, and `monitoring/`. The real validation screenshots are in `docs/screenshots/`. The submission report is [Tahir_Burak_Avar_20232022935_ESOF401_Final.docx](docs/report/Tahir_Burak_Avar_20232022935_ESOF401_Final.docx).
