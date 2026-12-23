@@ -55,5 +55,3 @@ The API writes structured JSON logs to stdout with request IDs. Prometheus scrap
 `.github/workflows/ci.yml` runs separate Build, Test, and Package jobs on pushes and pull requests. Package builds the Docker image and smoke tests `/health`. Successful pushes to `main` also publish `linux/amd64` and `linux/arm64` images to `ghcr.io/tahirburak2/esof401-final` with commit SHA and `latest` tags. The workflow uses GitHub's short-lived `GITHUB_TOKEN`; no registry credential is stored in the repository.
 
 Configuration is in `Dockerfile`, `docker-compose.yml`, and `monitoring/`. The real validation screenshots are in `docs/screenshots/`.
-
-AI assistance was used for planning, code review, and documentation. The student reviewed the configuration and verified tests, containers, queries, and screenshots locally.
