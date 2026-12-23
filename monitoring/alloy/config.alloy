@@ -1,0 +1,46 @@
+// Docker discovery is filtered before any container log reader is created.
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+discovery.relabel "incident_api_only" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "esof401-final"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "incident-tracker-api"
+    action        = "keep"
+  }
+}
+
+loki.source.docker "incident_api" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.incident_api_only.output
+  labels     = { service = "incident-tracker-api" }
+  forward_to = [loki.process.incident_json.receiver]
+}
+
+loki.process "incident_json" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.json {
+    expressions = { level = "level" }
+  }
+
+  stage.labels {
+    values = { level = "level" }
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

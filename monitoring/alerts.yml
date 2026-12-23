@@ -1,0 +1,10 @@
+groups:
+  - name: incident-tracker-api
+    rules:
+      - alert: IncidentTrackerAPIDown
+        expr: up{job="incident-tracker-api"} == 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: Incident Tracker API target is down
