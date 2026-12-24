@@ -1,3 +1,6 @@
+# Fixed project name: Alloy filters logs by it, so the folder name must not matter.
+name: esof401-final
+
 services:
   incident-tracker-web:
     image: incident-tracker-web:local
